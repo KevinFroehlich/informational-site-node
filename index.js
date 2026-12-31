@@ -1,37 +1,33 @@
-const http = require('node:http')
+const express = require("express");
+const app = express();
 const fs = require('node:fs');
-const server = http.createServer((req, res) => {
-    if (req.method === 'GET' && req.url === '/about') {
-        fs.readFile('./about.html', 'utf-8', (err, data) => {
-            if (err) {
-                console.error(err)
-                return
-            }
-            res.end(data)
-        })
-    } else if(req.method === 'GET' && req.url === '/') {
-        fs.readFile('./index.html', 'utf-8', (err, data) => {
-            if (err) {
-                console.error(err)
-                return
-            }
-            res.end(data)
-        })
-    } else if(req.method === 'GET' && req.url === '/contact-me') {
-        fs.readFile('./contact-me.html', 'utf-8', (err,data) => {
-            if(err) {
-                console.error(err)
-            }
-            res.end(data)
-        })
-    } else {
-      res.statusCode = 404;
-      fs.readFile('./404.html', 'utf-8', (err,data) => {
-            if(err) {
-                console.error(err)
-            }
-            res.end(data)
-    })
-}})
 
-server.listen(8000)
+const siteRequest = (url, res) => {
+    fs.readFile( url, 'utf-8', (err, data) => {
+            if (err) {
+                console.error(err)
+                return
+            }
+            res.send(data)
+        })
+}
+
+app.get("/", (req, res) => siteRequest('./index.html', res));
+app.get("/about", (req, res) => siteRequest('./about.html', res))
+app.get('/contact-me', (req, res) => siteRequest("./contact-me.html", res))
+app.use((req, res) => {
+    res.status(404);
+    siteRequest('./404.html', res);
+});
+
+const PORT = 3000;
+app.listen(PORT, (error) => {
+  // This is important!
+  // Without this, any startup errors will silently fail
+  // instead of giving you a helpful error message.
+  if (error) {
+    throw error;
+
+  }
+  console.log(`My first Express app - listening on port ${PORT}!`);
+});
